@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Create an Account | Pocus at River{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth__form">
+    <h1>Create your account</h1>
+    {% if from_request %}
+    <p>We have filled in your name and email from your request. Choose a username and password to finish; your request is added to the account.</p>
+    {% else %}
+    <p>An account is free and optional. It is where you follow your requests, message the venue, and keep your checklist and plans.</p>
+    {% endif %}
+    <form method="post" class="form">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% include "includes/form_fields.html" %}<button class="button" type="submit">Create account</button></form>
+    <div class="auth-switch"><p>Already have an account?</p><a class="button button--quiet" href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></div>
+  </div>
+  <div class="auth__media photo-frame"><img decoding="async" class="auth__photo" src="{% static 'images/wedding-couple.jpg' %}" alt="" width="1667" height="1667"></div>
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "accounts/workspace_base.html" %}
+{% block title %}My Events | Pocus at River{% endblock %}
+{% block content %}
+<section class="ws-head ws-head--row">
+  <div>
+    <h1>Hello, {{ user.first_name|default:user.username }}</h1>
+    <p>{% if next_event %}Your next event is in {{ next_event.days_until }} day{{ next_event.days_until|pluralize }}.{% elif counts.total %}You have no upcoming events.{% else %}Request a date to start planning.{% endif %}</p>
+  </div>
+  <a class="button" href="{% url 'bookings:book' %}">Request a date</a>
+</section>
+
+
+{% if next_event %}
+<section class="next" aria-labelledby="next-heading">
+  <a class="next__plate" href="{% url 'accounts:booking_detail' next_event.pk %}" aria-hidden="true" tabindex="-1">{% include "includes/plate.html" with day=next_event.event_date size="xl" tone="dark" %}</a>
+  <div class="next__body">
+    <h2 id="next-heading"><a href="{% url 'accounts:booking_detail' next_event.pk %}">{{ next_event.get_event_type_display }}, {{ next_event.event_date|date:"l, F j, Y" }} · {{ next_event.get_session_display }}</a></h2>
+    <p><span class="chip chip--{{ next_event.status }}">{{ next_event.get_status_display }}</span> {{ next_event.guest_count }} guests{% if next_event.package_snapshot %}, {{ next_event.package_snapshot }}{% endif %}</p>
+    <p class="muted">{{ next_event.status_description }}</p>
+    {% if next_tasks %}
+      <h3>Next on your checklist</h3>
+      <ul class="plain-list">{% for item in next_tasks %}<li>{{ item.title }}{% if item.due_date %} <span class="muted{% if item.is_overdue %} overdue{% endif %}">by {{ item.due_date|date:"M j" }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+    <p class="actions"><a class="button button--small" href="{% url 'accounts:booking_detail' next_event.pk %}">Open event</a><a class="button button--quiet button--small" href="{% url 'accounts:booking_messages' next_event.pk %}">Message the venue</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% if attention %}
+<section class="panel" aria-labelledby="attention-heading">
+  <h2 id="attention-heading">Needs your attention</h2>
+  <ul class="rows">
+    {% for item in attention %}
+      <li><a class="row" href="{{ item.url }}">
+        <span class="row__main"><strong>{{ item.text }}</strong><span class="muted">{{ item.booking.get_event_type_display }}, {{ item.booking.event_date|date:"M j, Y" }}</span></span>
+        <span class="chip chip--{{ item.kind }}">{% if item.kind == "overdue" %}Overdue{% elif item.kind == "task" %}Due {{ item.due|date:"M j" }}{% elif item.kind == "message" %}Unread{% else %}New{% endif %}</span>
+      </a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="events-heading">
+  <div class="panel__head">
+    <h2 id="events-heading">Your events</h2>
+    {% if counts.total > 1 %}
+    <nav class="filters" aria-label="Filter events by status">
+      {% for value, label in filters %}<a href="{% url 'accounts:dashboard' %}{% if value %}?status={{ value }}{% endif %}" {% if selected_status == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+  {% if bookings %}
+  <ul class="rows">
+    {% for booking in bookings %}
+      <li><a class="row" href="{% url 'accounts:booking_detail' booking.pk %}" data-booking="{{ booking.pk }}">
+        {% include "includes/plate.html" with day=booking.event_date size="sm" %}
+        <span class="row__main"><strong>{{ booking.get_event_type_display }}, {{ booking.get_session_display }}, {{ booking.guest_count }} guests</strong><span class="muted">{{ booking.status_description }}</span></span>
+        {% if booking.unread %}<span class="chip chip--message">{{ booking.unread }} new</span>{% endif %}
+        <span class="chip chip--{{ booking.display_status.0 }}">{{ booking.display_status.1 }}</span>
+      </a></li>
+    {% endfor %}
+  </ul>
+  {% elif selected_status %}
+    <p class="empty">No events with this status. <a href="{% url 'accounts:dashboard' %}">Show all</a></p>
+  {% else %}
+    <div class="empty"><p>You have not requested a date yet. Pick one from the calendar and tell us about your event.</p><a class="button" href="{% url 'bookings:book' %}">Open the calendar</a></div>
+  {% endif %}
+</section>
+<p class="small muted">Booked before you had an account? <a href="mailto:{{ venue.contact_email }}">Email the venue</a> and we will link it to you.</p>
+{% endblock %}

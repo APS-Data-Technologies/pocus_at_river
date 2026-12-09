@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include "includes/motion_flag.html" %}
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}My Events | Pocus at River{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/badge.png' %}" type="image/png">
+  <link rel="preload" href="{% static 'fonts/montserrat.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/playfair-display.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+  <script src="{% static 'js/motion.js' %}" defer></script>
+  <script src="{% static 'js/workspace.js' %}" defer></script>
+  <script src="{% static 'js/questionnaire.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="workspace">
+  <a class="skip-link" href="#workspace-content">Skip to content</a>
+  <header class="ws-bar">
+    <a class="wordmark wordmark--light" href="{% url 'accounts:dashboard' %}"><img class="wordmark__logo" src="{% static 'images/badge.png' %}" alt="" width="44" height="44"><span class="wordmark__text">Pocus at River<small>Weddings &amp; Events</small></span></a>
+    <button class="ws-toggle" type="button" data-workspace-menu aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Open workspace navigation">Menu</button>
+  </header>
+  <aside class="ws-side" id="workspace-sidebar" aria-label="Workspace sidebar">
+    <a class="wordmark wordmark--light ws-side__brand" href="{% url 'accounts:dashboard' %}"><img class="wordmark__logo" src="{% static 'images/badge.png' %}" alt="" width="44" height="44"><span class="wordmark__text">Pocus at River<small>Weddings &amp; Events</small></span></a>
+    {% with current=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
+    <nav class="ws-nav" aria-label="Workspace navigation">
+      <a href="{% url 'accounts:dashboard' %}" {% if current == 'dashboard' or 'booking' in current or current == 'checklist_item' or current == 'document' %}aria-current="page"{% endif %}>My events</a>
+      <a href="{% url 'bookings:book' %}" {% if namespace == 'bookings' %}aria-current="page"{% endif %}>Request a date</a>
+      <a href="{% url 'accounts:inbox' %}" {% if current == 'inbox' %}aria-current="page"{% endif %}>Messages{% if unread_messages %} <span class="count" aria-label="{{ unread_messages }} unread">{{ unread_messages }}</span>{% endif %}</a>
+      <a href="{% url 'accounts:packages' %}" {% if current == 'packages' %}aria-current="page"{% endif %}>Packages</a>
+      <a href="{% url 'accounts:walkthroughs' %}" {% if current == 'walkthroughs' %}aria-current="page"{% endif %}>Walkthroughs</a>
+      <a href="{% url 'accounts:loyalty' %}" {% if current == 'loyalty' %}aria-current="page"{% endif %}>Loyalty</a>
+      <a href="{% url 'accounts:payments' %}" {% if current == 'payments' %}aria-current="page"{% endif %}>Payments</a>
+      <a href="{% url 'accounts:settings' %}" {% if current == 'settings' or current == 'password_change' or current == 'password_change_done' %}aria-current="page"{% endif %}>Account</a>
+    </nav>
+    {% endwith %}
+    <div class="ws-side__foot">
+      <a href="{% url 'explore' %}">Venue website</a>
+      <a href="mailto:{{ venue.contact_email }}">Email the venue</a>
+      <p class="ws-side__user"><strong>{{ user.first_name|default:user.username }}</strong><span>{{ user.email }}</span></p>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    </div>
+  </aside>
+  <button class="ws-scrim" type="button" data-workspace-close aria-label="Close navigation" hidden></button>
+  <main id="workspace-content" class="ws-main">
+    {% if messages %}<div role="status">{% for message in messages %}<p class="notice notice--{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if assistant_enabled %}{% include "includes/assistant.html" %}{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  {% if toast_ready %}
+    <li>
+      <form method="post" action="{% url 'admin:bookings_menuupload_import_toast' %}" style="display:inline">{% csrf_token %}
+        <button type="submit" class="historylink" style="border:0;cursor:pointer">Import from Toast</button>
+      </form>
+    </li>
+  {% else %}
+    <li><a class="historylink" href="{% url 'admin:bookings_integrationsettings_changelist' %}" title="Add the Toast keys in Integrations to import the menu from Toast.">Connect Toast</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
