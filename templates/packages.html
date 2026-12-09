@@ -1,0 +1,45 @@
+{% extends layout_template|default:"base.html" %}
+{% block title %}Packages &amp; Pricing | Pocus at River{% endblock %}
+{% block content %}
+<section class="{% if layout_template %}ws-head{% else %}wrap page-head{% endif %}">
+  <h1>Packages and pricing</h1>
+  <p>{{ venue.pricing_intro }}</p>
+</section>
+<section class="{% if not layout_template %}wrap {% endif %}package-list" aria-label="Event packages">
+  {% for package in packages %}
+    <article class="package">
+      <div class="package__main">
+        <h2>{{ package.title }}</h2>
+        <p>{{ package.description }}</p>
+        {% with offer=package.current_offer %}{% if offer %}<aside class="offer-note"><p class="small muted">Current offer, through {{ offer.ends_on|date:"M j, Y" }}</p><h3>{{ offer.title }}</h3><p>{{ offer.terms }}</p><p class="small">Best current offer shown. Offers do not stack. Final terms are confirmed in your proposal.</p></aside>{% endif %}{% endwith %}
+        {% if package.inclusion_list %}
+          <h3>Included</h3>
+          <ul class="ticks">{% for item in package.inclusion_list %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      <div class="package__side">
+        {% if package.price is None %}
+          <p class="package__price package__price--ask">Priced by proposal</p>
+          <p class="small">Tell us your date and guest count and the team will send a quote.</p>
+        {% else %}
+          <p class="package__price">{{ package.price_display }}</p>{% if package.current_offer %}<p class="small muted">Standard rate: ${{ package.price|floatformat:2 }} {{ package.get_price_unit_display }}</p>{% endif %}
+          {% if package.price_note %}<p class="small">{{ package.price_note }}</p>{% endif %}
+        {% endif %}
+        <a class="button" href="{% url 'bookings:book' %}?package={{ package.slug|urlencode }}">Pick a date</a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty"><h2>Packages are being finalised</h2><p>Email the team for current packages and a proposal for your date and guest list.</p><a class="button" href="mailto:{{ venue.contact_email }}">Email the venue</a></div>
+  {% endfor %}
+  <p class="small package-list__note">{{ venue.pricing_note }}</p><p class="small package-list__note">No payment is taken on this website. The venue team invoices you once you agree your proposal.</p>
+</section>
+<section class="{% if not layout_template %}wrap {% endif %}section faq">
+  <h2 class="section-title">Before you request a date</h2>
+  <div class="faq-list">
+    <details><summary>Does submitting a request confirm my event?</summary><p>No. A request puts your date on hold while the team reviews it. Your account shows the status, and the team confirms the arrangements with you directly.</p></details>
+    <details><summary>Can the package be tailored to my plans?</summary><p>Yes. Describe your guest list, schedule and priorities in your request. The team confirms the final inclusions and price in your proposal.</p></details>
+    <details><summary>Do I pay when I request a date?</summary><p>No payment is collected on this site. Agree any deposit, payment schedule and cancellation terms with the venue team before booking.</p></details>
+    <details><summary>Can I change or cancel a request?</summary><p>Yes. While a request is pending you can change the date and details or cancel it from your account. After it is confirmed, message the team from the event page.</p></details>
+  </div>
+</section>
+{% endblock %}

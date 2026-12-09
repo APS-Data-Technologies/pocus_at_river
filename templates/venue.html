@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}The Venue &amp; Location | Pocus at River{% endblock %}
+{% block image_preload %}<link rel="preload" as="image" href="{% static 'images/event-hall.jpg' %}" fetchpriority="high">{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__text">
+    <h1>The venue</h1>
+    <p>The Historic Pocus Motors Building stands on River Street in downtown Aurora.</p>
+    <div class="actions">
+      <a class="button" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ venue.address|urlencode }}" target="_blank" rel="noopener noreferrer">Get directions</a>
+      <a class="button button--quiet" href="{% url 'walkthroughs' %}">Arrange a walk-through</a>
+    </div>
+  </div>
+  <div class="page-hero__media photo-frame"><img decoding="async" src="{% static 'images/event-hall.jpg' %}" alt="A ceremony aisle and floral installation in the hall" width="1800" height="1200"></div>
+</section>
+
+<section class="wrap section visit">
+  <div>
+    <h2 class="section-title">Find us</h2>
+    <address>{{ venue.name }}<br>{{ venue.address }}</address>
+  </div>
+  <dl class="facts">
+    <div><dt>Guests</dt><dd>Up to 200</dd></div>
+    <div><dt>Visits</dt><dd>By appointment</dd></div>
+    <div><dt>Email</dt><dd><a href="mailto:{{ venue.contact_email }}">{{ venue.contact_email }}</a></dd></div>
+    {% if venue.phone %}<div><dt>Phone</dt><dd>{{ venue.phone }}</dd></div>{% endif %}
+  </dl>
+</section>
+
+<section class="wrap section section--flush">
+  <div class="three">
+    <article><h2>Before you visit</h2><p>Ask the team about parking, drop-off and step-free access, and tell us about any accommodations your group needs.</p></article>
+    <article><h2>What to ask about</h2><p>Capacity for your layout, catering and vendor policies, setup time, and what the rental includes.</p></article>
+    <article><h2>For guests from out of town</h2><p>Downtown and the riverfront are on the doorstep. Ask us for current dining and lodging suggestions for your guest information.</p></article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Weddings | Pocus at River{% endblock %}
+{% block image_preload %}<link rel="preload" as="image" href="{% static 'images/wedding-couple.jpg' %}" fetchpriority="high">{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__text">
+    <h1>Weddings</h1>
+    <p>Hold the ceremony, the reception, or the whole day in a historic motor building in downtown Aurora.</p>
+    <div class="actions">
+      <a class="button" href="{% url 'bookings:book' %}?package=wedding">See wedding dates</a>
+      <a class="button button--quiet" href="{% url 'packages' %}">Packages and pricing</a>
+    </div>
+  </div>
+  <div class="page-hero__media photo-frame"><img decoding="async" src="{% static 'images/wedding-couple.jpg' %}" alt="A wedding couple sharing a relaxed moment against white brick" width="1667" height="1667"></div>
+</section>
+
+<section class="wrap section split">
+  <h2 class="section-title">A room that already has character</h2>
+  <div class="prose">
+    <p>White painted brick and dark steel give you a backdrop that needs very little dressing. Bring your own flowers, tables and music, or keep it spare.</p>
+    <p>Tell us your date, guest count and how you picture the day. The team will talk through the layout with you and put the details in a written proposal.</p>
+  </div>
+</section>
+
+<section class="wrap section feature">
+  <div class="feature__media photo-frame"><img decoding="async" src="{% static 'images/celebration.jpg' %}" alt="A wedding table styled with flowers and candles" width="1667" height="1667" loading="lazy"></div>
+  <div>
+    <h2 class="section-title">What to settle with us</h2>
+    <dl class="topics">
+      <div><dt>Your guests</dt><dd>Arrivals, seating, accessibility, and how the day moves from one part to the next.</dd></div>
+      <div><dt>The look</dt><dd>Layout, flowers, table settings and music, and which vendors you are bringing.</dd></div>
+      <div><dt>The paperwork</dt><dd>What the rental includes, catering arrangements, setup time, and a written quote before you commit.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap section feature feature--flip">
+  <div class="feature__media photo-frame"><img decoding="async" src="{% static 'images/wedding-rings.jpg' %}" alt="Wedding rings on an open book" width="1800" height="1200" loading="lazy"></div>
+  <div>
+    <h2 class="section-title">Walk the space first</h2>
+    <p class="lede">A visit turns an idea into a plan. Bring your guest count, a few possible dates, and your questions.</p>
+    <p><a class="button button--quiet" href="{% url 'walkthroughs' %}">Arrange a walk-through</a></p>
+    <p class="caption">Photo: Glen McCallum, CC0. Shown as inspiration, not taken at this venue.</p>
+  </div>
+</section>
+{% endblock %}
